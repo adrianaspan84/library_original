@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+
+{% block title %}Knyga{% endblock %}
+
+{% block content %}
+
+{% if book.cover %}
+<img class="mb-3" src="{{ book.cover.url }}" style="max-width: 20%">
+{% endif %}
+
+<h1>{{ book.title }}</h1>
+<p><b>Autorius:</b> {{ book.author }}</p>
+<p><b>ISBN:</b> {{ book.isbn }}</p>
+<p><b>Žanrai:</b> {{ book.display_genre }}</p>
+<p>{{ book.summary }}</p>
+<hr>
+{% if user.is_authenticated %}
+<form method="post">
+    {% csrf_token %}
+    {% load crispy_forms_tags %}
+    {{ form | crispy }}
+    <button type="submit" class="btn btn-primary">Paskelbti</button>
+</form>
+{% endif %}
+{% for review in book.reviews.all %}
+<p><b>{{ review.reviewer }}</b>, <i>{{ review.date_created }}</i></p>
+<p>{{ review.content }}</p>
+{% endfor %}
+<h2>Šios knygos kopijos:</h2>
+{% for instance in book.instances.all %}
+<hr>
+<p class="{% if instance.status == 't' %}text-danger{% elif instance.status == 'r' %}text-warning{% elif instance.status == 'a' %}text-success{% endif %}">{{ instance.get_status_display }}</p>
+
+{% if instance.due_back %}
+<p>Bus grąžinta: {{ instance.due_back }}</p>
+{% endif %}
+
+{% if instance.reader %}
+<p>Skaitytojas: {{ instance.reader.username }}</p>
+{% endif %}
+
+<small>ID: {{ instance.uuid }}</small>
+{% empty %}
+<p>Šios knygos egzempliorių nėra</p>
+{% endfor %}
+{% endblock %}

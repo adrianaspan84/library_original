@@ -1,0 +1,18 @@
+h1 {
+    color: red;
+}{% extends 'base.html' %}
+
+{% block title %}Prisijungimas{% endblock %}
+
+{% block content %}
+
+<form method="post">
+    {% csrf_token %}
+    {% load crispy_forms_tags %}
+    {{ form | crispy }}
+    <button type="submit" class="btn btn-primary">Prisijungti</button>
+</form>
+
+<p><a href="{% url 'password_reset' %}" class="btn btn-link w-100">Pamiršote slaptažodį?</a></p>
+
+{% endblock %}
