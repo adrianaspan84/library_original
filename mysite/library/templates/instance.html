@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+
+{% block title %}Knygos egzempliorius{% endblock %}
+
+{% block content %}
+
+<h1>{{ instance.book.title }}</h1>
+<p>UUID: {{ instance.uuid }}</p>
+{% if instance.due_back %}
+<p>Bus prieinama: {{ instance.due_back }}</p>
+<p>Skaitytojas: {{ instance.reader }}</p>
+{% endif %}
+<p>Būsena: {{ instance.get_status_display }}</p>
+<div>
+    <a href="{% url 'instance_update' instance.pk %}" class="btn btn-warning">Redaguoti</a>
+    <a href="{% url 'instance_delete' instance.pk %}" class="btn btn-danger">Ištrinti</a>
+</div>
+
+{% endblock %}

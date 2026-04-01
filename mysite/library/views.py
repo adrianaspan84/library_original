@@ -1,13 +1,17 @@
-from django.contrib.auth.mixins import LoginRequiredMixin
+from django.contrib.auth.decorators import login_required
+from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.contrib.auth.forms import UserCreationForm
-from django.shortcuts import render, reverse
+from django.shortcuts import render, reverse, redirect
 from django.urls import reverse_lazy
 from django.views.generic.edit import FormMixin
 from .models import Book, BookInstance, Author
 from django.views import generic
 from django.core.paginator import Paginator
 from django.db.models import Q
-from .forms import BookReviewForm
+from .forms import (BookReviewForm,
+                    UserUpdateForm,
+                    ProfileUpdateForm,
+                    BookInstanceCreateUpdateForm)
 
 def index(request):
     num_visits = request.session.get('num_visits', 1)
@@ -102,3 +106,78 @@ class SignUpView(generic.CreateView):
     form_class = UserCreationForm
     template_name = "signup.html"
     success_url = reverse_lazy('login')
+
+
+# class UserUpdateView(LoginRequiredMixin, generic.UpdateView):
+#     form_class = UserUpdateForm
+#     template_name = "profile.html"
+#     success_url = reverse_lazy('profile')
+#
+#     def get_object(self, queryset=...):
+#         return self.request.user
+
+@login_required
+def profile(request):
+    u_form = UserUpdateForm(request.POST or None, instance=request.user)
+    p_form = ProfileUpdateForm(request.POST or None, request.FILES, instance=request.user.profile)
+    if u_form.is_valid() and p_form.is_valid():
+        u_form.save()
+        p_form.save()
+        return redirect('profile')
+    context = {
+        'u_form': u_form,
+        'p_form': p_form,
+    }
+    return render(request, template_name="profile.html", context=context)
+
+
+class BookInstanceListView(LoginRequiredMixin, UserPassesTestMixin, generic.ListView):
+    model = BookInstance
+    template_name = "instances.html"
+    context_object_name = 'instances'
+    ordering = ['-pk']
+
+    def test_func(self):
+        return self.request.user.is_staff
+
+
+class BookInstanceDetailView(LoginRequiredMixin, UserPassesTestMixin, generic.DetailView):
+    model = BookInstance
+    template_name = "instance.html"
+    context_object_name = "instance"
+
+    def test_func(self):
+        return self.request.user.is_staff
+
+
+class BookInstanceCreateView(LoginRequiredMixin, UserPassesTestMixin, generic.CreateView):
+    model = BookInstance
+    template_name = "instance_form.html"
+    # fields = ['book', 'reader', 'due_back', 'status']
+    form_class = BookInstanceCreateUpdateForm
+    success_url = reverse_lazy('instances')
+
+    def test_func(self):
+        return self.request.user.is_staff
+
+class BookInstanceUpdateView(LoginRequiredMixin, UserPassesTestMixin, generic.UpdateView):
+    model = BookInstance
+    template_name = "instance_form.html"
+    form_class = BookInstanceCreateUpdateForm
+    # success_url = reverse_lazy('instances')
+
+    def get_success_url(self):
+        return reverse("instance", kwargs={"pk": self.object.pk})
+
+    def test_func(self):
+        return self.request.user.is_staff
+
+
+class BookInstanceDeleteView(LoginRequiredMixin, UserPassesTestMixin, generic.DeleteView):
+    model = BookInstance
+    template_name = "instance_delete.html"
+    context_object_name = "instance"
+    success_url = reverse_lazy('instances')
+
+    def test_func(self):
+        return self.request.user.is_staff
