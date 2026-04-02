@@ -1,18 +1,117 @@
-h1 {
-    color: red;
-}{% extends 'base.html' %}
+/* CANVAS BACKGROUND */
+#animated-bg {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: -10;
+}
 
-{% block title %}Prisijungimas{% endblock %}
+/* GLASS NAVBAR */
+.navbar-glass {
+    background: rgba(0, 0, 0, 0.35) !important;
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.25);
+}
 
-{% block content %}
+/* NEON TEXT */
+.neon {
+    color: #a8d8ff;
+    text-shadow: 0 0 8px #6bbcff, 0 0 16px #4aa3ff;
+}
 
-<form method="post">
-    {% csrf_token %}
-    {% load crispy_forms_tags %}
-    {{ form | crispy }}
-    <button type="submit" class="btn btn-primary">Prisijungti</button>
-</form>
+/* CONTENT WRAPPER */
+.content-wrapper {
+    margin-top: 120px;
+    padding: 20px;
+    background: rgba(0,0,0,0.35);
+    border-radius: 12px;
+    backdrop-filter: blur(10px);
+    color: white;
+}
 
-<p><a href="{% url 'password_reset' %}" class="btn btn-link w-100">Pamiršote slaptažodį?</a></p>
+/* GLASS TABLES */
+.table-glass {
+    background: rgba(255, 255, 255, 0.12);
+    backdrop-filter: blur(8px);
+    border-radius: 12px;
+    overflow: hidden;
+}
 
-{% endblock %}
+.table-glass th, .table-glass td {
+    color: white;
+    border-color: rgba(255,255,255,0.2);
+}
+
+/* FOOTER */
+.footer-glass {
+    background: rgba(0,0,0,0.4);
+    backdrop-filter: blur(10px);
+    border-top: 1px solid rgba(255,255,255,0.25);
+}
+
+/* LOGOUT BUTTON */
+.btn-logout {
+    background: none;
+    border: none;
+    color: #ffaaaa;
+}
+.btn-logout:hover {
+    color: white;
+}
+
+.nav-avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid rgba(255,255,255,0.6);
+    box-shadow: 0 0 8px rgba(0,255,200,0.5);
+}
+
+.glass-dropdown {
+    background: rgba(0,0,0,0.45);
+    backdrop-filter: blur(12px);
+    border-radius: 12px;
+    border: 1px solid rgba(255,255,255,0.25);
+    animation: fadeIn 0.25s ease;
+}
+
+.glass-dropdown .dropdown-item {
+    color: white;
+}
+
+.glass-dropdown .dropdown-item:hover {
+    background: rgba(255,255,255,0.15);
+}
+
+.navbar-glass {
+    z-index: 1000;
+}
+.dropdown-menu {
+    z-index: 2000;
+}
+
+/* NAVBAR 1 cm nuo viršaus */
+.custom-navbar {
+    position: fixed;
+    top: 1cm;
+    left: 0;
+    right: 0;
+    z-index: 1000;
+}
+
+/* FOOTER 1 cm nuo apačios */
+.fixed-footer {
+    position: fixed;
+    bottom: 1cm;
+    left: 0;
+    right: 0;
+    z-index: 1000;
+}
+
+/* Kad turinys neužliptų ant navbar/footer */
+.content-wrapper {
+    padding-top: 120px;
+    padding-bottom: 120px;
+}
